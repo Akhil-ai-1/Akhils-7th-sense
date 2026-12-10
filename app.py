@@ -28,14 +28,44 @@ st.markdown(
     """
     <style>
     /* Deep Navy & Gold Polka-Dot Theme */
-    .stApp {
-        background-color: #070D19;
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+        background-color: #070D19 !important;
         background-image:
-            radial-gradient(rgba(250, 204, 21, 0.24) 1.5px, transparent 1.5px),
-            radial-gradient(rgba(212, 175, 55, 0.14) 1.1px, #070D19 1.1px);
+            radial-gradient(rgba(250, 204, 21, 0.22) 1.5px, transparent 1.5px),
+            radial-gradient(rgba(212, 175, 55, 0.12) 1.1px, #070D19 1.1px);
         background-size: 32px 32px;
         background-position: 0 0, 16px 16px;
-        color: #E2E8F0;
+        color: #F8FAFC !important;
+    }
+    [data-testid="stHeader"] {
+        background-image: none !important;
+        background-color: rgba(7, 13, 25, 0.85) !important;
+    }
+    p, span, label, div, li,
+    [data-testid="stMarkdownContainer"] p,
+    [data-testid="stMarkdownContainer"] li,
+    [data-testid="stWidgetLabel"] label,
+    [data-testid="stWidgetLabel"] p {
+        color: #F1F5F9 !important;
+    }
+    [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p {
+        color: #CBD5E1 !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stMetricValue"], [data-testid="stMetricValue"] div {
+        color: #FACC15 !important;
+        font-weight: 800 !important;
+    }
+    button[data-baseweb="tab"] p {
+        color: #E2E8F0 !important;
+        font-weight: 600 !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] p {
+        color: #FACC15 !important;
+        font-weight: 800 !important;
+    }
+    [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {
+        color: #CBD5E1 !important;
     }
     section[data-testid="stSidebar"] {
         background-color: #0B1324;
@@ -652,12 +682,13 @@ def render_mahismati_city_map(
                 line=dict(color=cz["border"], width=1.2, dash="dash"),
                 fillcolor=cz["fill"],
             )
+            short_zone = cz["name"].split(" Zone")[0].replace("Congestion ", "").replace("Bottleneck ", "").replace("Interchange ", "")
             fig.add_annotation(
                 x=(cz["x0"] + cz["x1"]) / 2,
-                y=cz["y1"] - 0.05,
-                text=cz["name"],
+                y=cz["y0"] + 0.06,
+                text=f"[{short_zone}]",
                 showarrow=False,
-                font=dict(size=9, color="#FCA5A5"),
+                font=dict(size=8.5, color="#FDE68A"),
             )
 
     # Base road network colored by ML Risk & Traffic
@@ -751,16 +782,28 @@ def render_mahismati_city_map(
 
     fig.update_layout(
         title=dict(
-            text="Mahismati Autonomous Navigation Grid (10 km² • 19 Junctions • 34 Corridors • 3 Congestion Zones)",
-            font=dict(color="#F8FAFC", size=14.5),
+            text="Mahismati Autonomous Navigation Grid (10 km² • 19 Junctions • 34 Corridors)",
+            font=dict(color="#F8FAFC", size=14),
+            x=0.02,
+            y=0.97,
         ),
-        paper_bgcolor="rgba(11, 19, 36, 0.92)",
-        plot_bgcolor="rgba(7, 13, 25, 0.96)",
-        height=500,
-        margin=dict(l=15, r=15, t=42, b=15),
-        xaxis=dict(range=[-0.15, 3.32], title="East–West (km)", gridcolor="rgba(148,163,184,0.12)", zeroline=False, color="#94A3B8"),
-        yaxis=dict(range=[-0.15, 3.32], title="North–South (km)", gridcolor="rgba(148,163,184,0.12)", zeroline=False, color="#94A3B8", scaleanchor="x", scaleratio=1),
-        legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="right", x=1, font=dict(color="#E2E8F0", size=11)),
+        paper_bgcolor="#0B1324",
+        plot_bgcolor="#070D19",
+        height=520,
+        margin=dict(l=45, r=20, t=78, b=40),
+        xaxis=dict(range=[-0.15, 3.32], title="East–West (km)", gridcolor="rgba(148,163,184,0.16)", zeroline=False, color="#E2E8F0"),
+        yaxis=dict(range=[-0.15, 3.32], title="North–South (km)", gridcolor="rgba(148,163,184,0.16)", zeroline=False, color="#E2E8F0", scaleanchor="x", scaleratio=1),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="left",
+            x=0.0,
+            bgcolor="rgba(15, 23, 42, 0.85)",
+            bordercolor="rgba(250, 204, 21, 0.25)",
+            borderwidth=1,
+            font=dict(color="#F8FAFC", size=10.5),
+        ),
     )
     return fig
 
@@ -910,10 +953,12 @@ with tab_nav:
         if not opt_path:
             st.error("No feasible route found under current flood/width constraints for this vehicle class.")
         else:
-            route_sig = f"{origin_id}->{dest_id}:{vehicle_choice}:{active_scorer_name}"
+            disruption_sig = f"{env_weather}|{env_time}|{flood_south}|{gridlock_rajmata}|{pothole_old_market}|{citadel_congestion_surge}"
+            route_sig = f"{origin_id}->{dest_id}:{vehicle_choice}:{active_scorer_name}:{disruption_sig}"
             if st.session_state.get("route_sig") != route_sig:
                 st.session_state["route_sig"] = route_sig
                 st.session_state["step_idx"] = 0
+            st.session_state["step_idx"] = min(st.session_state.get("step_idx", 0), max(0, len(opt_path) - 1))
 
             opt_stats = summarize_route(opt_edges, profile)
             naive_stats = summarize_route(naive_edges, profile)
@@ -1000,39 +1045,76 @@ with tab_nav:
                     use_container_width=True,
                 )
 
+            with st.expander("📋 Full Turn-by-Turn Corridor Breakdown", expanded=False):
+                leg_rows = []
+                for idx_e, e in enumerate(opt_edges):
+                    cmd_i, sub_i, dist_m_i, _ = compute_turn_instruction(opt_path, idx_e)
+                    eff_spd_i = max(8.0, e["speed_lim"] * profile["speed_mult"] * (1.0 - 0.58 * e["traffic"]))
+                    sig_min_i = (MAHISMATHI_NODES[e["to"]]["signal_s"] * profile["signal_mult"]) / 60.0
+                    eta_i = (e["dist_km"] / eff_spd_i) * 60.0 + sig_min_i
+                    leg_rows.append({
+                        "Leg": idx_e + 1,
+                        "From": f"{e['from']} ({MAHISMATHI_NODES[e['from']]['name']})",
+                        "To": f"{e['to']} ({MAHISMATHI_NODES[e['to']]['name']})",
+                        "Corridor": e["road_name"],
+                        "Distance (km)": round(e["dist_km"], 2),
+                        "Est. Time (min)": round(eta_i, 1),
+                        "Traffic (%)": int(e["traffic"] * 100),
+                        "ML Risk (%)": int(e["ml_risk"] * 100),
+                        "Next Action": f"{cmd_i} ({dist_m_i} m)",
+                    })
+                st.dataframe(pd.DataFrame(leg_rows), use_container_width=True, hide_index=True)
+
 # ==============================================================================
 # TAB 2: REAL-TIME ADAS TELEMETRY & XAI INSPECTOR
 # ==============================================================================
 with tab_xai:
     st.subheader("🔍 Point-in-Time ADAS Hazard Inference & Explainable AI (XAI)")
-    preset = st.radio(
-        "Quick Scenario Presets:",
-        ["Custom Telemetry", "Monsoon School / Market Zone", "Clear Outer Ring Cruise", "Night Fog Service Shortcut"],
-        horizontal=True,
-    )
+    preset_defaults = {
+        "Custom Telemetry": ("Rain", "Radial Highway", "Evening Peak", 52, 210, 0.55, 0.35, 0.30, 9.0),
+        "Monsoon School / Market Zone": ("Heavy Monsoon", "City Market Road", "Evening Peak", 42, 85, 0.82, 0.65, 0.88, 6.5),
+        "Clear Outer Ring Cruise": ("Clear", "Outer Ring Arterial", "Daylight", 60, 480, 0.22, 0.08, 0.06, 11.0),
+        "Night Fog Service Shortcut": ("Fog", "Service Shortcut", "Night", 38, 65, 0.45, 0.85, 0.55, 4.4),
+    }
 
-    if preset == "Monsoon School / Market Zone":
-        d_w, d_r, d_t, d_spd, d_vis, d_traf, d_pot, d_ped, d_wid = ("Heavy Monsoon", "City Market Road", "Evening Peak", 42, 85, 0.82, 0.65, 0.88, 6.5)
-    elif preset == "Clear Outer Ring Cruise":
-        d_w, d_r, d_t, d_spd, d_vis, d_traf, d_pot, d_ped, d_wid = ("Clear", "Outer Ring Arterial", "Daylight", 60, 480, 0.22, 0.08, 0.06, 11.0)
-    elif preset == "Night Fog Service Shortcut":
-        d_w, d_r, d_t, d_spd, d_vis, d_traf, d_pot, d_ped, d_wid = ("Fog", "Service Shortcut", "Night", 38, 65, 0.45, 0.85, 0.55, 4.4)
-    else:
-        d_w, d_r, d_t, d_spd, d_vis, d_traf, d_pot, d_ped, d_wid = ("Rain", "Radial Highway", "Evening Peak", 52, 210, 0.55, 0.35, 0.30, 9.0)
+    def apply_xai_preset():
+        chosen = st.session_state.get("xai_preset_radio", "Custom Telemetry")
+        w, r, t, spd, vis, traf, pot, ped, wid = preset_defaults[chosen]
+        st.session_state["xai_weather"] = w
+        st.session_state["xai_road"] = r
+        st.session_state["xai_time"] = t
+        st.session_state["xai_speed"] = int(spd)
+        st.session_state["xai_vis"] = int(vis)
+        st.session_state["xai_width"] = float(wid)
+        st.session_state["xai_traffic"] = float(traf)
+        st.session_state["xai_pothole"] = float(pot)
+        st.session_state["xai_ped"] = float(ped)
+
+    if "xai_weather" not in st.session_state:
+        st.session_state["xai_preset_radio"] = "Custom Telemetry"
+        apply_xai_preset()
+
+    st.radio(
+        "Quick Scenario Presets:",
+        list(preset_defaults.keys()),
+        horizontal=True,
+        key="xai_preset_radio",
+        on_change=apply_xai_preset,
+    )
 
     p1, p2, p3 = st.columns(3)
     with p1:
-        in_weather = st.selectbox("Weather", ["Clear", "Rain", "Heavy Monsoon", "Fog"], index=["Clear", "Rain", "Heavy Monsoon", "Fog"].index(d_w))
-        in_road = st.selectbox("Road Class", ["Outer Ring Arterial", "Radial Highway", "City Market Road", "Service Shortcut"], index=["Outer Ring Arterial", "Radial Highway", "City Market Road", "Service Shortcut"].index(d_r))
-        in_time = st.selectbox("Time Window", ["Daylight", "Evening Peak", "Night"], index=["Daylight", "Evening Peak", "Night"].index(d_t))
+        in_weather = st.selectbox("Weather", ["Clear", "Rain", "Heavy Monsoon", "Fog"], key="xai_weather")
+        in_road = st.selectbox("Road Class", ["Outer Ring Arterial", "Radial Highway", "City Market Road", "Service Shortcut"], key="xai_road")
+        in_time = st.selectbox("Time Window", ["Daylight", "Evening Peak", "Night"], key="xai_time")
     with p2:
-        in_speed = st.slider("Vehicle Speed (km/h)", 10, 100, int(d_spd))
-        in_vis = st.slider("Visibility (meters)", 20, 600, int(d_vis))
-        in_width = st.slider("Lane Width (meters)", 3.5, 12.0, float(d_wid), 0.1)
+        in_speed = st.slider("Vehicle Speed (km/h)", 10, 100, key="xai_speed")
+        in_vis = st.slider("Visibility (meters)", 20, 600, key="xai_vis")
+        in_width = st.slider("Lane Width (meters)", 3.5, 12.0, step=0.1, key="xai_width")
     with p3:
-        in_traffic = st.slider("Traffic Density", 0.05, 0.99, float(d_traf), 0.01)
-        in_pothole = st.slider("Pothole Severity Index", 0.0, 1.0, float(d_pot), 0.01)
-        in_ped = st.slider("Pedestrian Density", 0.0, 1.0, float(d_ped), 0.01)
+        in_traffic = st.slider("Traffic Density", 0.05, 0.99, step=0.01, key="xai_traffic")
+        in_pothole = st.slider("Pothole Severity Index", 0.0, 1.0, step=0.01, key="xai_pothole")
+        in_ped = st.slider("Pedestrian Density", 0.0, 1.0, step=0.01, key="xai_ped")
 
     sample_df = pd.DataFrame([{
         "weather": in_weather,
@@ -1075,10 +1157,10 @@ with tab_xai:
         ))
         fig_xai.update_layout(
             title="XAI Log-Odds Feature Contributions (+ Increases Risk, − Reduces Risk)",
-            paper_bgcolor="rgba(11, 19, 36, 0.92)",
-            plot_bgcolor="rgba(7, 13, 25, 0.96)",
+            paper_bgcolor="#0B1324",
+            plot_bgcolor="#070D19",
             height=270,
-            margin=dict(l=10, r=10, t=38, b=10),
+            margin=dict(l=165, r=20, t=44, b=32),
             xaxis=dict(color="#94A3B8", gridcolor="rgba(148,163,184,0.12)"),
             yaxis=dict(color="#F8FAFC", autorange="reversed"),
         )
@@ -1098,8 +1180,8 @@ with tab_ml:
         fig_r = go.Figure(go.Bar(x=risk_by_road["road_type"], y=risk_by_road["Risk_Pct"], marker_color="#38BDF8"))
         fig_r.update_layout(
             title="Observed High-Risk Rate by Mahismati Road Class (%)",
-            paper_bgcolor="rgba(11, 19, 36, 0.92)",
-            plot_bgcolor="rgba(7, 13, 25, 0.96)",
+            paper_bgcolor="#0B1324",
+            plot_bgcolor="#070D19",
             height=300,
             margin=dict(l=10, r=10, t=38, b=10),
             xaxis=dict(color="#F8FAFC"),
@@ -1113,8 +1195,8 @@ with tab_ml:
         fig_w = go.Figure(go.Bar(x=risk_by_w["weather"], y=risk_by_w["Risk_Pct"], marker_color="#FACC15"))
         fig_w.update_layout(
             title="Observed High-Risk Rate by Weather Regime (%)",
-            paper_bgcolor="rgba(11, 19, 36, 0.92)",
-            plot_bgcolor="rgba(7, 13, 25, 0.96)",
+            paper_bgcolor="#0B1324",
+            plot_bgcolor="#070D19",
             height=300,
             margin=dict(l=10, r=10, t=38, b=10),
             xaxis=dict(color="#F8FAFC"),
