@@ -1,5 +1,6 @@
 import math
 import heapq
+from datetime import datetime, timedelta
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -15,11 +16,11 @@ from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 
 # ==============================================================================
-# PAGE CONFIG & DARK NAVY / GOLD POLKA-DOT THEME
+# PAGE CONFIG & DEEP NAVY / GOLD POLKA-DOT THEME
 # ==============================================================================
 st.set_page_config(
-    page_title="Akhil's 7th Sense | Autonomous ADAS & Mahismati Spatial Nav",
-    page_icon="🛡️",
+    page_title="Akhil's 7th Sense | Suncity Autonomous Spatial Navigation",
+    page_icon="☀️",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -31,15 +32,15 @@ st.markdown(
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
         background-color: #070D19 !important;
         background-image:
-            radial-gradient(rgba(250, 204, 21, 0.22) 1.5px, transparent 1.5px),
-            radial-gradient(rgba(212, 175, 55, 0.12) 1.1px, #070D19 1.1px);
+            radial-gradient(rgba(250, 204, 21, 0.24) 1.5px, transparent 1.5px),
+            radial-gradient(rgba(212, 175, 55, 0.13) 1.1px, #070D19 1.1px);
         background-size: 32px 32px;
         background-position: 0 0, 16px 16px;
         color: #F8FAFC !important;
     }
     [data-testid="stHeader"] {
         background-image: none !important;
-        background-color: rgba(7, 13, 25, 0.85) !important;
+        background-color: rgba(7, 13, 25, 0.88) !important;
     }
     p, span, label, div, li,
     [data-testid="stMarkdownContainer"] p,
@@ -69,33 +70,101 @@ st.markdown(
     }
     section[data-testid="stSidebar"] {
         background-color: #0B1324;
-        border-right: 1px solid rgba(250, 204, 21, 0.30);
+        border-right: 1px solid rgba(250, 204, 21, 0.32);
     }
+
+    /* Welcome to Suncity Splash Portal */
+    .welcome-portal {
+        background: radial-gradient(circle at 50% 25%, rgba(30, 58, 138, 0.72) 0%, rgba(11, 19, 36, 0.96) 68%, rgba(7, 13, 25, 0.99) 100%);
+        border: 1.5px solid rgba(250, 204, 21, 0.65);
+        border-radius: 22px;
+        padding: 46px 34px 36px 34px;
+        margin: 18px auto 18px auto;
+        max-width: 960px;
+        text-align: center;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68), 0 0 40px rgba(250, 204, 21, 0.12);
+    }
+    .welcome-kicker {
+        display: inline-block;
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 0.80rem;
+        font-weight: 700;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+        background: rgba(250, 204, 21, 0.14);
+        border: 1px solid rgba(250, 204, 21, 0.45);
+        color: #FACC15 !important;
+        margin-bottom: 14px;
+    }
+    .welcome-headline {
+        font-size: 3.0rem;
+        font-weight: 900;
+        letter-spacing: 0.6px;
+        color: #F8FAFC !important;
+        margin: 0 0 10px 0;
+        line-height: 1.15;
+    }
+    .welcome-gold {
+        color: #FACC15 !important;
+    }
+    .welcome-sub {
+        font-size: 1.08rem;
+        color: #CBD5E1 !important;
+        max-width: 720px;
+        margin: 0 auto 24px auto;
+        line-height: 1.55;
+    }
+    .welcome-pills {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+    .welcome-pill {
+        background: rgba(15, 23, 42, 0.88);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 10px;
+        padding: 8px 14px;
+        font-size: 0.85rem;
+        color: #E2E8F0 !important;
+    }
+
+    /* Active City Cockpit Styles */
     .hero-banner {
         background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(23, 37, 84, 0.94) 60%, rgba(15, 23, 42, 0.96) 100%);
         border: 1px solid rgba(250, 204, 21, 0.50);
         border-radius: 14px;
-        padding: 18px 24px;
-        margin-bottom: 16px;
+        padding: 16px 22px;
+        margin-bottom: 14px;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.50);
     }
     .hero-title {
-        font-size: 1.75rem;
+        font-size: 1.65rem;
         font-weight: 800;
-        color: #F8FAFC;
+        color: #F8FAFC !important;
         letter-spacing: 0.4px;
         margin: 0;
     }
     .hero-gold {
-        color: #FACC15;
+        color: #FACC15 !important;
     }
     .hero-sub {
-        color: #94A3B8;
-        font-size: 0.95rem;
+        color: #CBD5E1 !important;
+        font-size: 0.92rem;
         margin-top: 4px;
     }
+    .eta-card {
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 58, 138, 0.88) 100%);
+        border: 1px solid rgba(250, 204, 21, 0.55);
+        border-left: 5px solid #FACC15;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 12px;
+    }
     .cockpit-card {
-        background: rgba(15, 23, 42, 0.90);
+        background: rgba(15, 23, 42, 0.92);
         border: 1px solid rgba(250, 204, 21, 0.35);
         border-radius: 12px;
         padding: 14px 16px;
@@ -115,7 +184,7 @@ st.markdown(
         font-size: 0.78rem;
         font-weight: 700;
         background: rgba(250, 204, 21, 0.14);
-        color: #FACC15;
+        color: #FACC15 !important;
         border: 1px solid rgba(250, 204, 21, 0.35);
         margin-right: 6px;
         margin-bottom: 4px;
@@ -127,7 +196,7 @@ st.markdown(
         border-top: 1px solid rgba(250, 204, 21, 0.40);
         border-radius: 10px;
         text-align: center;
-        color: #CBD5E1;
+        color: #CBD5E1 !important;
         font-size: 0.88rem;
     }
     </style>
@@ -137,11 +206,11 @@ st.markdown(
 
 
 # ==============================================================================
-# 1. SYNTHETIC TELEMETRY (100,000 RECORDS) & ML PIPELINE (CACHED)
+# 1. SYNTHETIC TELEMETRY (100,000 RECORDS) & UNIFIED MULTI-NODE ML SUITE
 # ==============================================================================
 @st.cache_data(show_spinner=False)
 def generate_telemetry_dataset(n_rows: int = 100000, seed: int = 42) -> pd.DataFrame:
-    """Generates 100,000 multi-factor ADAS & Mahismati congestion telemetry records."""
+    """Generates 100,000 multi-factor ADAS & Suncity traffic-flow telemetry records."""
     rng = np.random.default_rng(seed)
     weather = rng.choice(["Clear", "Rain", "Heavy Monsoon", "Fog"], size=n_rows, p=[0.46, 0.26, 0.16, 0.12])
     road_type = rng.choice(
@@ -224,6 +293,7 @@ def generate_telemetry_dataset(n_rows: int = 100000, seed: int = 42) -> pd.DataF
 
 @st.cache_resource(show_spinner=False)
 def train_7th_sense_models():
+    """Trains a single unified multi-node scoring suite across 100k telemetry records."""
     df = generate_telemetry_dataset(n_rows=100000, seed=42)
     cat_cols = ["weather", "road_type", "time_of_day"]
     num_cols = ["speed_kmh", "visibility_m", "traffic_density", "pothole_index", "pedestrian_density", "lane_width_m"]
@@ -249,7 +319,6 @@ def train_7th_sense_models():
 
     trained = {}
     metrics_rows = []
-    # Fit SVM on a stratified 12k subset for instant cloud startup while keeping full 80k training on tree/linear models
     X_svm, _, y_svm, _ = train_test_split(X_train, y_train, train_size=12000, random_state=42, stratify=y_train)
 
     for name, clf in models.items():
@@ -298,119 +367,120 @@ def explain_risk_xai(pipe: Pipeline, row_df: pd.DataFrame):
 
 
 # ==============================================================================
-# 2. MAHISMATHI (10 SQ KM) EXPANDED SPATIAL GRAPH, CONGESTION ZONES & ROUTER
+# 2. SUNCITY (10 SQ KM) SPATIAL GRAPH, FLOW-TO-SPEED ETA & TOP-3 ROUTER
 # ==============================================================================
 # 10 sq km city on a 3.162 km x 3.162 km plane (19 junctions, 34 bidirectional corridors, 3 congestion zones)
-MAHISMATHI_NODES = {
-    "N1": {"name": "North Gate Highway", "x": 1.58, "y": 3.05, "zone": "Highway Gateway", "signal_s": 15},
-    "N2": {"name": "NE Industrial Ring", "x": 2.75, "y": 2.65, "zone": "Outer Ring", "signal_s": 10},
-    "N3": {"name": "East Port Freight Hub", "x": 3.05, "y": 1.58, "zone": "Logistics Hub", "signal_s": 18},
+SUNCITY_NODES = {
+    "N1": {"name": "North Horizon Gate", "x": 1.58, "y": 3.05, "zone": "Highway Gateway", "signal_s": 15},
+    "N2": {"name": "NE Solar Industrial Ring", "x": 2.75, "y": 2.65, "zone": "Outer Ring", "signal_s": 10},
+    "N3": {"name": "East Harbor Freight Hub", "x": 3.05, "y": 1.58, "zone": "Logistics Hub", "signal_s": 18},
     "N4": {"name": "SE Logistics Terminal", "x": 2.72, "y": 0.52, "zone": "Outer Ring", "signal_s": 12},
-    "N5": {"name": "South Market Gate", "x": 1.58, "y": 0.15, "zone": "Highway Gateway", "signal_s": 20},
-    "N6": {"name": "SW Residential Ring", "x": 0.45, "y": 0.55, "zone": "Outer Ring", "signal_s": 10},
-    "N7": {"name": "West Tech Corridor", "x": 0.14, "y": 1.58, "zone": "IT & Commercial", "signal_s": 18},
-    "N8": {"name": "NW Pharma & Aero Ring", "x": 0.46, "y": 2.62, "zone": "Outer Ring", "signal_s": 10},
-    # Mid-Ring Arterial Connectors (new traffic data points)
-    "M1": {"name": "North-East Logistics Interchange", "x": 2.25, "y": 2.38, "zone": "Mid-Ring Arterial", "signal_s": 22},
-    "M2": {"name": "South-East Cold-Chain Junction", "x": 2.28, "y": 0.82, "zone": "Mid-Ring Arterial", "signal_s": 24},
-    "M3": {"name": "South-West Metro Plaza", "x": 0.85, "y": 0.82, "zone": "Congestion Zone", "signal_s": 34},
-    "M4": {"name": "North-West IT Park Flyover", "x": 0.86, "y": 2.34, "zone": "Mid-Ring Arterial", "signal_s": 20},
-    # Inner Palace Ring & Busy Traffic Junctions
-    "C1": {"name": "North Palace Circle", "x": 1.58, "y": 2.28, "zone": "Inner Ring", "signal_s": 28},
-    "C2": {"name": "Kattappa East Cross", "x": 2.28, "y": 1.58, "zone": "Congestion Zone", "signal_s": 36},
-    "C3": {"name": "Mahi South Underpass", "x": 1.58, "y": 0.88, "zone": "Inner Ring", "signal_s": 30},
-    "C4": {"name": "Rajmata West Circle", "x": 0.88, "y": 1.58, "zone": "Congestion Zone", "signal_s": 40},
-    # Core Citadel & Bazaar Shortcuts
-    "H0": {"name": "Central Citadel Square", "x": 1.58, "y": 1.58, "zone": "Citadel Congestion Core", "signal_s": 48},
-    "S1": {"name": "Old Market Lane", "x": 1.22, "y": 1.95, "zone": "Bazaar Shortcut", "signal_s": 22},
+    "N5": {"name": "South Beacon Gate", "x": 1.58, "y": 0.15, "zone": "Highway Gateway", "signal_s": 20},
+    "N6": {"name": "SW Garden Residential Ring", "x": 0.45, "y": 0.55, "zone": "Outer Ring", "signal_s": 10},
+    "N7": {"name": "West Innovation Corridor", "x": 0.14, "y": 1.58, "zone": "IT & Commercial", "signal_s": 18},
+    "N8": {"name": "NW Biotech & Aero Ring", "x": 0.46, "y": 2.62, "zone": "Outer Ring", "signal_s": 10},
+    # Mid-Ring Arterial Connectors
+    "M1": {"name": "NE Logistics Interchange", "x": 2.25, "y": 2.38, "zone": "Mid-Ring Arterial", "signal_s": 22},
+    "M2": {"name": "SE Cold-Chain Junction", "x": 2.28, "y": 0.82, "zone": "Mid-Ring Arterial", "signal_s": 24},
+    "M3": {"name": "SW Sunbeam Metro Plaza", "x": 0.85, "y": 0.82, "zone": "Congestion Zone", "signal_s": 34},
+    "M4": {"name": "NW Tech Park Flyover", "x": 0.86, "y": 2.34, "zone": "Mid-Ring Arterial", "signal_s": 20},
+    # Inner Ring & Major Traffic Circles
+    "C1": {"name": "North Solstice Circle", "x": 1.58, "y": 2.28, "zone": "Inner Ring", "signal_s": 28},
+    "C2": {"name": "East Meridian Cross", "x": 2.28, "y": 1.58, "zone": "Congestion Zone", "signal_s": 36},
+    "C3": {"name": "South Marina Underpass", "x": 1.58, "y": 0.88, "zone": "Inner Ring", "signal_s": 30},
+    "C4": {"name": "West Sundial Circle", "x": 0.88, "y": 1.58, "zone": "Congestion Zone", "signal_s": 40},
+    # Central Core & Bazaar Shortcuts
+    "H0": {"name": "Suncity Central Plaza", "x": 1.58, "y": 1.58, "zone": "Central Congestion Core", "signal_s": 48},
+    "S1": {"name": "Old Bazaar Lane", "x": 1.22, "y": 1.95, "zone": "Bazaar Shortcut", "signal_s": 22},
     "S2": {"name": "Canal Service Cut", "x": 1.96, "y": 1.18, "zone": "Service Lane", "signal_s": 18},
 }
 
 CONGESTION_ZONES = [
     {
-        "name": "Central Citadel & Bazaar Congestion Zone",
+        "name": "Central Plaza & Bazaar Congestion Zone",
         "x0": 1.05, "y0": 1.15, "x1": 2.12, "y1": 2.08,
         "fill": "rgba(239, 68, 68, 0.10)",
         "border": "rgba(239, 68, 68, 0.45)",
     },
     {
-        "name": "West Tech & Rajmata Peak Bottleneck Zone",
+        "name": "West Innovation & Sundial Peak Bottleneck Zone",
         "x0": 0.58, "y0": 0.68, "x1": 1.12, "y1": 1.82,
         "fill": "rgba(245, 158, 11, 0.10)",
         "border": "rgba(245, 158, 11, 0.45)",
     },
     {
-        "name": "East Port & Kattappa Freight Interchange Zone",
+        "name": "East Harbor & Meridian Freight Interchange Zone",
         "x0": 2.08, "y0": 1.25, "x1": 2.85, "y1": 2.05,
         "fill": "rgba(56, 189, 248, 0.08)",
         "border": "rgba(56, 189, 248, 0.40)",
     },
 ]
 
-MAHISMATHI_EDGES = [
-    # Outer Perimeter Ring (8 wide, smooth freight arterials)
-    ("N1", "N2", "North-East Outer Ring", "Outer Ring Arterial", 11.0, 65, 1, 1, 0.18, 0.08),
-    ("N2", "N3", "East Port Ringway", "Outer Ring Arterial", 11.5, 65, 0, 1, 0.22, 0.06),
-    ("N3", "N4", "South-East Freight Ring", "Outer Ring Arterial", 11.5, 65, 1, 1, 0.20, 0.07),
-    ("N4", "N5", "South Perimeter Ring", "Outer Ring Arterial", 11.0, 60, 1, 2, 0.25, 0.12),
-    ("N5", "N6", "South-West Outer Ring", "Outer Ring Arterial", 11.0, 65, 1, 1, 0.18, 0.10),
-    ("N6", "N7", "West Tech Ringway", "Outer Ring Arterial", 11.0, 60, 0, 1, 0.28, 0.14),
-    ("N7", "N8", "North-West Outer Ring", "Outer Ring Arterial", 11.0, 65, 1, 1, 0.16, 0.08),
-    ("N8", "N1", "North Citadel Ringway", "Outer Ring Arterial", 11.0, 65, 0, 1, 0.18, 0.08),
+# Tuple format: (u, v, road_name, rtype, width_m, speed_lim, capacity_vph, potholes, bumps, base_traffic, ped)
+SUNCITY_EDGES = [
+    # Outer Perimeter Ring (8 wide, high-capacity smooth arterials)
+    ("N1", "N2", "North-East Solar Ring", "Outer Ring Arterial", 11.0, 65, 2200, 1, 1, 0.18, 0.08),
+    ("N2", "N3", "East Harbor Ringway", "Outer Ring Arterial", 11.5, 65, 2200, 0, 1, 0.22, 0.06),
+    ("N3", "N4", "South-East Freight Ring", "Outer Ring Arterial", 11.5, 65, 2200, 1, 1, 0.20, 0.07),
+    ("N4", "N5", "South Perimeter Ring", "Outer Ring Arterial", 11.0, 60, 2000, 1, 2, 0.25, 0.12),
+    ("N5", "N6", "South-West Garden Ring", "Outer Ring Arterial", 11.0, 65, 2200, 1, 1, 0.18, 0.10),
+    ("N6", "N7", "West Innovation Ringway", "Outer Ring Arterial", 11.0, 60, 2000, 0, 1, 0.28, 0.14),
+    ("N7", "N8", "North-West Solar Ring", "Outer Ring Arterial", 11.0, 65, 2200, 1, 1, 0.16, 0.08),
+    ("N8", "N1", "North Horizon Ringway", "Outer Ring Arterial", 11.0, 65, 2200, 0, 1, 0.18, 0.08),
 
     # Primary Radial Spokes (4 Outer Gateways to Inner Ring)
-    ("N1", "C1", "North Gate Radial", "Radial Highway", 9.5, 55, 1, 2, 0.35, 0.20),
-    ("N3", "C2", "East Port Radial", "Radial Highway", 9.5, 55, 2, 2, 0.42, 0.22),
-    ("N5", "C3", "South Market Radial", "Radial Highway", 9.0, 50, 2, 3, 0.48, 0.35),
-    ("N7", "C4", "West Tech Radial", "Radial Highway", 9.5, 55, 1, 2, 0.45, 0.25),
+    ("N1", "C1", "North Horizon Radial", "Radial Highway", 9.5, 55, 1750, 1, 2, 0.35, 0.20),
+    ("N3", "C2", "East Harbor Radial", "Radial Highway", 9.5, 55, 1750, 2, 2, 0.42, 0.22),
+    ("N5", "C3", "South Beacon Radial", "Radial Highway", 9.0, 50, 1650, 2, 3, 0.48, 0.35),
+    ("N7", "C4", "West Innovation Radial", "Radial Highway", 9.5, 55, 1750, 1, 2, 0.45, 0.25),
 
-    # Diagonal Mid-Ring Express Connectors (8 new traffic corridors bypassing Citadel Core)
-    ("N2", "M1", "NE Industrial Spur", "Radial Highway", 9.5, 55, 1, 1, 0.26, 0.12),
-    ("M1", "C1", "North Palace Connector", "Radial Highway", 8.8, 48, 2, 2, 0.36, 0.22),
-    ("M1", "C2", "East Logistics Bypass", "Radial Highway", 9.0, 50, 1, 2, 0.34, 0.20),
-    ("N4", "M2", "SE Terminal Express", "Radial Highway", 9.5, 55, 1, 1, 0.24, 0.14),
-    ("M2", "C2", "Kattappa South Bypass", "Radial Highway", 8.8, 48, 2, 2, 0.38, 0.25),
-    ("M2", "C3", "South Cold-Chain Link", "Radial Highway", 8.8, 48, 2, 2, 0.35, 0.24),
-    ("N6", "M3", "SW Metro Arterial", "Radial Highway", 8.5, 45, 2, 3, 0.56, 0.42),
-    ("M3", "C3", "Mahi West Connector", "City Market Road", 7.8, 40, 3, 3, 0.58, 0.45),
-    ("M3", "C4", "Metro Plaza Feeder", "City Market Road", 7.6, 38, 3, 4, 0.64, 0.52),
-    ("N8", "M4", "NW Pharma Flyover", "Radial Highway", 9.5, 55, 1, 1, 0.25, 0.12),
-    ("M4", "C4", "Tech Park North Link", "Radial Highway", 8.8, 48, 2, 2, 0.42, 0.26),
-    ("M4", "C1", "Royal North Bypass", "Radial Highway", 8.8, 48, 1, 2, 0.34, 0.20),
+    # Diagonal Mid-Ring Express Connectors (8 bypass corridors)
+    ("N2", "M1", "NE Industrial Spur", "Radial Highway", 9.5, 55, 1700, 1, 1, 0.26, 0.12),
+    ("M1", "C1", "North Solstice Connector", "Radial Highway", 8.8, 48, 1550, 2, 2, 0.36, 0.22),
+    ("M1", "C2", "East Logistics Bypass", "Radial Highway", 9.0, 50, 1600, 1, 2, 0.34, 0.20),
+    ("N4", "M2", "SE Terminal Express", "Radial Highway", 9.5, 55, 1700, 1, 1, 0.24, 0.14),
+    ("M2", "C2", "Meridian South Bypass", "Radial Highway", 8.8, 48, 1550, 2, 2, 0.38, 0.25),
+    ("M2", "C3", "South Cold-Chain Link", "Radial Highway", 8.8, 48, 1550, 2, 2, 0.35, 0.24),
+    ("N6", "M3", "SW Metro Arterial", "Radial Highway", 8.5, 45, 1500, 2, 3, 0.56, 0.42),
+    ("M3", "C3", "Marina West Connector", "City Market Road", 7.8, 40, 1300, 3, 3, 0.58, 0.45),
+    ("M3", "C4", "Sunbeam Metro Feeder", "City Market Road", 7.6, 38, 1250, 3, 4, 0.64, 0.52),
+    ("N8", "M4", "NW Biotech Flyover", "Radial Highway", 9.5, 55, 1700, 1, 1, 0.25, 0.12),
+    ("M4", "C4", "Tech Park North Link", "Radial Highway", 8.8, 48, 1550, 2, 2, 0.42, 0.26),
+    ("M4", "C1", "Solstice North Bypass", "Radial Highway", 8.8, 48, 1550, 1, 2, 0.34, 0.20),
 
-    # Inner Palace Ring (4 segments)
-    ("C1", "C2", "NE Palace Boulevard", "Radial Highway", 8.5, 45, 2, 3, 0.48, 0.35),
-    ("C2", "C3", "SE Palace Boulevard", "Radial Highway", 8.5, 45, 2, 3, 0.44, 0.30),
-    ("C3", "C4", "SW Palace Boulevard", "Radial Highway", 8.5, 45, 3, 3, 0.54, 0.40),
-    ("C4", "C1", "NW Palace Boulevard", "Radial Highway", 8.5, 45, 2, 3, 0.50, 0.38),
+    # Inner Solstice Ring (4 segments)
+    ("C1", "C2", "NE Solstice Boulevard", "Radial Highway", 8.5, 45, 1500, 2, 3, 0.48, 0.35),
+    ("C2", "C3", "SE Solstice Boulevard", "Radial Highway", 8.5, 45, 1500, 2, 3, 0.44, 0.30),
+    ("C3", "C4", "SW Solstice Boulevard", "Radial Highway", 8.5, 45, 1500, 3, 3, 0.54, 0.40),
+    ("C4", "C1", "NW Solstice Boulevard", "Radial Highway", 8.5, 45, 1500, 2, 3, 0.50, 0.38),
 
-    # Core Citadel Cross-Spokes (4 high-congestion market avenues)
-    ("C1", "H0", "North Citadel Avenue", "City Market Road", 7.2, 35, 2, 4, 0.68, 0.70),
-    ("C2", "H0", "East Citadel Avenue", "City Market Road", 7.2, 35, 3, 4, 0.70, 0.72),
-    ("C3", "H0", "South Citadel Underpass", "City Market Road", 7.0, 35, 3, 4, 0.65, 0.64),
-    ("C4", "H0", "West Citadel Avenue", "City Market Road", 7.2, 35, 2, 4, 0.72, 0.75),
+    # Central Plaza Cross-Spokes (4 high-congestion market avenues)
+    ("C1", "H0", "North Plaza Avenue", "City Market Road", 7.2, 35, 1150, 2, 4, 0.68, 0.70),
+    ("C2", "H0", "East Plaza Avenue", "City Market Road", 7.2, 35, 1150, 3, 4, 0.70, 0.72),
+    ("C3", "H0", "South Marina Underpass", "City Market Road", 7.0, 35, 1150, 3, 4, 0.65, 0.64),
+    ("C4", "H0", "West Plaza Avenue", "City Market Road", 7.2, 35, 1150, 2, 4, 0.72, 0.75),
 
     # Narrow Shortcuts / Service Lanes (6 pothole-heavy shortcuts)
-    ("C4", "S1", "West Bazaar Entry", "Service Shortcut", 4.6, 28, 6, 5, 0.60, 0.78),
-    ("S1", "C1", "Old Market Lane", "Service Shortcut", 4.4, 25, 8, 6, 0.66, 0.85),
-    ("S1", "H0", "Citadel Back Alley", "Service Shortcut", 4.2, 22, 7, 5, 0.62, 0.80),
-    ("C2", "S2", "East Canal Cut", "Service Shortcut", 4.8, 30, 5, 4, 0.48, 0.55),
-    ("S2", "C3", "Canal Service Cut", "Service Shortcut", 4.6, 28, 7, 5, 0.52, 0.60),
-    ("S2", "H0", "South Citadel Service Cut", "Service Shortcut", 4.5, 25, 6, 5, 0.56, 0.65),
+    ("C4", "S1", "West Bazaar Entry", "Service Shortcut", 4.6, 28, 750, 6, 5, 0.60, 0.78),
+    ("S1", "C1", "Old Bazaar Lane", "Service Shortcut", 4.4, 25, 700, 8, 6, 0.66, 0.85),
+    ("S1", "H0", "Plaza Back Alley", "Service Shortcut", 4.2, 22, 650, 7, 5, 0.62, 0.80),
+    ("C2", "S2", "East Canal Cut", "Service Shortcut", 4.8, 30, 800, 5, 4, 0.48, 0.55),
+    ("S2", "C3", "Canal Service Cut", "Service Shortcut", 4.6, 28, 750, 7, 5, 0.52, 0.60),
+    ("S2", "H0", "South Plaza Service Cut", "Service Shortcut", 4.5, 25, 720, 6, 5, 0.56, 0.65),
 ]
 
 VEHICLE_PROFILES = {
     "Lifesaver (Ambulance / Emergency)": {
         "icon": "🚑",
         "min_width_m": 5.0,
-        "w_time": 3.4,
+        "w_time": 3.5,
         "w_width": 0.15,
         "w_surface": 0.15,
         "w_risk": 0.55,
         "speed_mult": 1.25,
         "signal_mult": 0.20,
         "color": "#EF4444",
-        "desc": "Minimum response ETA; uses emergency signal preemption and direct radial/citadel cuts while avoiding flooded underpasses.",
+        "desc": "Minimum response ETA; uses emergency signal preemption and direct radial/plaza cuts while avoiding flooded underpasses.",
     },
     "Heavy Inter-City Trucker": {
         "icon": "🚛",
@@ -422,7 +492,7 @@ VEHICLE_PROFILES = {
         "speed_mult": 0.85,
         "signal_mult": 1.15,
         "color": "#F59E0B",
-        "desc": "Enforces >= 8.5 m arterial clearance; sweeps along Mahismati's Outer Perimeter Ring & Mid-Ring Bypasses, avoiding inner congestion zones.",
+        "desc": "Enforces >= 8.5 m arterial clearance; sweeps along Suncity's Outer Perimeter Ring & Mid-Ring Bypasses, avoiding inner congestion zones.",
     },
     "Quick-Commerce Two-Wheeler": {
         "icon": "🛵",
@@ -434,7 +504,7 @@ VEHICLE_PROFILES = {
         "speed_mult": 1.0,
         "signal_mult": 0.85,
         "color": "#10B981",
-        "desc": "Protects two-wheeler stability by penalizing potholes, waterlogging, and high-risk congestion zones while maintaining fast delivery ETAs.",
+        "desc": "Protects two-wheeler stability by penalizing potholes, waterlogging, and high-risk congestion zones while maintaining brisk ETAs.",
     },
     "Fragile Cargo / Cold-Chain Van": {
         "icon": "🚐",
@@ -458,22 +528,35 @@ VEHICLE_PROFILES = {
         "speed_mult": 1.0,
         "signal_mult": 1.0,
         "color": "#A855F7",
-        "desc": "Balanced multi-objective ADAS navigation weighing ETA, ride smoothness, congestion zones, and real-time ML hazard probability.",
+        "desc": "Balanced multi-objective ADAS navigation weighing ETA, ride smoothness, flow-based speed, and real-time ML hazard probability.",
     },
 }
 
 
-def build_mahismati_graph(
+def compute_flow_speed_kmh(speed_lim: float, traffic_ratio: float, speed_mult: float) -> float:
+    """
+    Greenshields / BPR-inspired parabolic flow-to-speed conversion:
+    Degrades free-flow speed smoothly as traffic flow approaches corridor capacity,
+    capped at vehicle-adjusted speed limit and floored at 8 km/h.
+    """
+    v_free = speed_lim * speed_mult
+    v_eff = v_free * (1.0 - 0.62 * (traffic_ratio ** 1.35))
+    return max(8.0, min(v_free, v_eff))
+
+
+def build_suncity_graph(
     ml_pipe: Pipeline,
     weather: str,
     time_of_day: str,
     flood_south: bool,
-    gridlock_rajmata: bool,
-    pothole_old_market: bool,
-    citadel_congestion_surge: bool,
+    gridlock_sundial: bool,
+    pothole_old_bazaar: bool,
+    plaza_congestion_surge: bool,
+    dynamic_traffic_enabled: bool = True,
+    sim_tick: int = 0,
 ):
-    """Builds bidirectional road segments scored by the selected ML model."""
-    adj = {nid: [] for nid in MAHISMATHI_NODES}
+    """Builds bidirectional Suncity road segments enriched with flow (veh/hr) & ML risk scores."""
+    adj = {nid: [] for nid in SUNCITY_NODES}
     edge_records = []
 
     vis_map = {"Clear": 450.0, "Rain": 210.0, "Heavy Monsoon": 85.0, "Fog": 70.0}
@@ -482,18 +565,28 @@ def build_mahismati_graph(
     batch_rows = []
     raw_edges = []
 
-    for u, v, road_name, rtype, width_m, speed_lim, potholes, bumps, traffic, ped in MAHISMATHI_EDGES:
-        n1, n2 = MAHISMATHI_NODES[u], MAHISMATHI_NODES[v]
+    for u, v, road_name, rtype, width_m, speed_lim, cap_vph, potholes, bumps, traffic, ped in SUNCITY_EDGES:
+        n1, n2 = SUNCITY_NODES[u], SUNCITY_NODES[v]
         dist_km = math.hypot(n2["x"] - n1["x"], n2["y"] - n1["y"])
 
-        eff_potholes = potholes + (9 if (pothole_old_market and "Market" in road_name) else 0)
+        eff_potholes = potholes + (9 if (pothole_old_bazaar and "Bazaar" in road_name) else 0)
         eff_traffic = traffic
-        if gridlock_rajmata and (u in ("C4", "M3") or v in ("C4", "M3")):
+
+        if dynamic_traffic_enabled and sim_tick > 0:
+            edge_seed = sum(ord(ch) for ch in road_name)
+            wave = 0.22 * math.sin(sim_tick * 0.85 + edge_seed * 0.37) + 0.14 * math.cos(sim_tick * 0.45 + edge_seed * 0.19)
+            incident_spike = 0.0
+            if rtype in ("City Market Road", "Radial Highway") and ((sim_tick + edge_seed) % 7 == 0):
+                incident_spike = 0.28
+            eff_traffic = float(np.clip(eff_traffic + wave + incident_spike, 0.06, 0.98))
+
+        if gridlock_sundial and (u in ("C4", "M3") or v in ("C4", "M3")):
             eff_traffic = min(0.98, eff_traffic + 0.34)
-        if citadel_congestion_surge and (u == "H0" or v == "H0"):
+        if plaza_congestion_surge and (u == "H0" or v == "H0"):
             eff_traffic = min(0.99, eff_traffic + 0.28)
 
         flooded = bool(flood_south and ("South" in road_name or u == "C3" or v == "C3") and rtype != "Outer Ring Arterial")
+        flow_vph = int(round(eff_traffic * cap_vph))
 
         pothole_idx = min(0.98, eff_potholes / 12.0)
         batch_rows.append({
@@ -515,6 +608,8 @@ def build_mahismati_graph(
             "dist_km": dist_km,
             "width_m": width_m,
             "speed_lim": speed_lim,
+            "cap_vph": cap_vph,
+            "flow_vph": flow_vph,
             "potholes": eff_potholes,
             "bumps": bumps,
             "traffic": eff_traffic,
@@ -537,8 +632,18 @@ def build_mahismati_graph(
     return adj, edge_records
 
 
-def solve_route_dijkstra(adj: dict, start: str, goal: str, profile: dict, naive_distance_only: bool = False):
-    """Finds optimal path and tracks rejected segments for XAI explanations."""
+def solve_route_dijkstra(
+    adj: dict,
+    start: str,
+    goal: str,
+    profile: dict,
+    naive_distance_only: bool = False,
+    banned_edges: set = None,
+):
+    """Finds optimal path using flow-based ETA, surface smoothness, width clearance & ML risk."""
+    if banned_edges is None:
+        banned_edges = set()
+
     pq = [(0.0, start, [start], [])]
     best_cost = {start: 0.0}
     rejected_notes = {}
@@ -555,6 +660,8 @@ def solve_route_dijkstra(adj: dict, start: str, goal: str, profile: dict, naive_
             nxt = e["to"]
             if nxt in path:
                 continue
+            if (curr, nxt) in banned_edges or (nxt, curr) in banned_edges:
+                continue
 
             if naive_distance_only:
                 step_cost = e["dist_km"]
@@ -568,8 +675,8 @@ def solve_route_dijkstra(adj: dict, start: str, goal: str, profile: dict, naive_
                     )
                     continue
 
-                eff_speed = max(8.0, e["speed_lim"] * profile["speed_mult"] * (1.0 - 0.58 * e["traffic"]))
-                sig_min = (MAHISMATHI_NODES[nxt]["signal_s"] * profile["signal_mult"]) / 60.0
+                eff_speed = compute_flow_speed_kmh(e["speed_lim"], e["traffic"], profile["speed_mult"])
+                sig_min = (SUNCITY_NODES[nxt]["signal_s"] * profile["signal_mult"]) / 60.0
                 eta_min = (e["dist_km"] / eff_speed) * 60.0 + sig_min
 
                 surface_pen = (e["potholes"] * 0.45 + e["bumps"] * 0.25)
@@ -591,22 +698,66 @@ def solve_route_dijkstra(adj: dict, start: str, goal: str, profile: dict, naive_
     return [], [], list(rejected_notes.values())
 
 
+def get_top_k_routes(adj: dict, start: str, goal: str, profile: dict, k: int = 3):
+    """Generates up to k distinct candidate routes (Yen-style edge penalization) for comparison."""
+    candidates = []
+    seen_paths = set()
+
+    p1, e1, rej1 = solve_route_dijkstra(adj, start, goal, profile, naive_distance_only=False)
+    if not p1:
+        return [], rej1
+    candidates.append((p1, e1))
+    seen_paths.add(tuple(p1))
+
+    # Generate alternative routes by banning one edge at a time from the primary path
+    for idx in range(len(p1) - 1):
+        ban = {(p1[idx], p1[idx + 1])}
+        pk, ek, _ = solve_route_dijkstra(adj, start, goal, profile, naive_distance_only=False, banned_edges=ban)
+        if pk and tuple(pk) not in seen_paths:
+            seen_paths.add(tuple(pk))
+            candidates.append((pk, ek))
+
+    def score_cand(item):
+        _, edges = item
+        st_sum = summarize_route(edges, profile)
+        return st_sum["eta_min"] + 0.05 * st_sum["avg_risk"] + 0.12 * st_sum["potholes"]
+
+    best_primary = candidates[0]
+    others = sorted(candidates[1:], key=score_cand)
+    top_list = [best_primary] + others[: max(0, k - 1)]
+    return top_list, rej1
+
+
 def summarize_route(edges_used: list, profile: dict):
     if not edges_used:
-        return {"dist_km": 0.0, "eta_min": 0.0, "potholes": 0, "bumps": 0, "avg_risk": 0.0, "min_width": 0.0}
+        return {
+            "dist_km": 0.0,
+            "eta_min": 0.0,
+            "avg_speed": 0.0,
+            "avg_flow_vph": 0,
+            "potholes": 0,
+            "bumps": 0,
+            "avg_risk": 0.0,
+            "min_width": 0.0,
+        }
     dist_km = sum(e["dist_km"] for e in edges_used)
     eta_min = 0.0
+    speeds = []
     for e in edges_used:
-        eff_speed = max(8.0, e["speed_lim"] * profile["speed_mult"] * (1.0 - 0.58 * e["traffic"]))
-        sig_min = (MAHISMATHI_NODES[e["to"]]["signal_s"] * profile["signal_mult"]) / 60.0
+        eff_speed = compute_flow_speed_kmh(e["speed_lim"], e["traffic"], profile["speed_mult"])
+        speeds.append(eff_speed)
+        sig_min = (SUNCITY_NODES[e["to"]]["signal_s"] * profile["signal_mult"]) / 60.0
         eta_min += (e["dist_km"] / eff_speed) * 60.0 + sig_min
     potholes = sum(e["potholes"] for e in edges_used)
     bumps = sum(e["bumps"] for e in edges_used)
     avg_risk = float(np.mean([e["ml_risk"] for e in edges_used]))
     min_width = min(e["width_m"] for e in edges_used)
+    avg_flow = int(round(np.mean([e["flow_vph"] for e in edges_used])))
     return {
         "dist_km": round(dist_km, 2),
         "eta_min": round(eta_min, 1),
+        "avg_speed": round(float(np.mean(speeds)), 1),
+        "avg_flow_vph": avg_flow,
         "potholes": potholes,
         "bumps": bumps,
         "avg_risk": round(avg_risk * 100, 1),
@@ -621,8 +772,8 @@ def compute_turn_instruction(path: list, step_idx: int):
 
     curr_id = path[step_idx]
     next_id = path[step_idx + 1]
-    n_curr = MAHISMATHI_NODES[curr_id]
-    n_next = MAHISMATHI_NODES[next_id]
+    n_curr = SUNCITY_NODES[curr_id]
+    n_next = SUNCITY_NODES[next_id]
 
     seg_dist_m = int(round(math.hypot(n_next["x"] - n_curr["x"], n_next["y"] - n_curr["y"]) * 1000))
     heading_deg = math.degrees(math.atan2(n_next["x"] - n_curr["x"], n_next["y"] - n_curr["y"]))
@@ -631,7 +782,7 @@ def compute_turn_instruction(path: list, step_idx: int):
         return "⬆️ STRAIGHT TO GOAL", f"Final approach to {n_next['name']}", seg_dist_m, heading_deg
 
     after_id = path[step_idx + 2]
-    n_after = MAHISMATHI_NODES[after_id]
+    n_after = SUNCITY_NODES[after_id]
     v1x, v1y = n_next["x"] - n_curr["x"], n_next["y"] - n_curr["y"]
     v2x, v2y = n_after["x"] - n_next["x"], n_after["y"] - n_next["y"]
 
@@ -654,12 +805,13 @@ def compute_turn_instruction(path: list, step_idx: int):
 
 
 # ==============================================================================
-# 3. PLOTLY VISUALIZATIONS (CITY MAP + ROTATING HEADING-UP RADAR MINI-MAP)
+# 3. PLOTLY VISUALIZATIONS (SUNCITY MAP + ROTATING HEADING-UP RADAR MINI-MAP)
 # ==============================================================================
-def render_mahismati_city_map(
+def render_suncity_map(
     edge_records: list,
     opt_path: list,
     naive_path: list,
+    alt_paths: list,
     profile: dict,
     step_idx: int,
     show_congestion_zones: bool = True,
@@ -691,9 +843,9 @@ def render_mahismati_city_map(
                 font=dict(size=8.5, color="#FDE68A"),
             )
 
-    # Base road network colored by ML Risk & Traffic
+    # Base road network colored by ML Risk & Traffic Flow
     for e in edge_records:
-        n1, n2 = MAHISMATHI_NODES[e["u"]], MAHISMATHI_NODES[e["v"]]
+        n1, n2 = SUNCITY_NODES[e["u"]], SUNCITY_NODES[e["v"]]
         if e["flooded"]:
             col = "#3B82F6"
             w = 3.6
@@ -716,61 +868,74 @@ def render_mahismati_city_map(
             text=(
                 f"<b>{e['road_name']}</b> ({e['road_type']})<br>"
                 f"Length: {e['dist_km']:.2f} km | Width: {e['width_m']} m<br>"
-                f"Potholes: {e['potholes']} | Bumps: {e['bumps']}<br>"
-                f"Traffic: {int(e['traffic']*100)}% | ML Hazard Risk: {int(e['ml_risk']*100)}%"
+                f"Flow: {e['flow_vph']} / {e['cap_vph']} veh/hr ({int(e['traffic']*100)}%)<br>"
+                f"Potholes: {e['potholes']} | Bumps: {e['bumps']} | ML Risk: {int(e['ml_risk']*100)}%"
             ),
             showlegend=False,
         ))
 
+    # Secondary Candidate Route (#2) if distinct
+    if len(alt_paths) >= 2:
+        alt_p = alt_paths[1][0]
+        if len(alt_p) >= 2:
+            ax = [SUNCITY_NODES[nid]["x"] for nid in alt_p]
+            ay = [SUNCITY_NODES[nid]["y"] for nid in alt_p]
+            fig.add_trace(go.Scatter(
+                x=ax, y=ay,
+                mode="lines",
+                name="Alt Route #2",
+                line=dict(color="rgba(56, 189, 248, 0.60)", width=3.5, dash="dot"),
+            ))
+
     # Naive shortest path
     if len(naive_path) >= 2:
-        nx = [MAHISMATHI_NODES[nid]["x"] for nid in naive_path]
-        ny = [MAHISMATHI_NODES[nid]["y"] for nid in naive_path]
+        nx = [SUNCITY_NODES[nid]["x"] for nid in naive_path]
+        ny = [SUNCITY_NODES[nid]["y"] for nid in naive_path]
         fig.add_trace(go.Scatter(
             x=nx, y=ny,
             mode="lines",
             name="Naive Shortest Path",
-            line=dict(color="#94A3B8", width=3, dash="dash"),
+            line=dict(color="#94A3B8", width=2.8, dash="dash"),
         ))
 
     # Optimal 7th Sense route
     if len(opt_path) >= 2:
-        ox = [MAHISMATHI_NODES[nid]["x"] for nid in opt_path]
-        oy = [MAHISMATHI_NODES[nid]["y"] for nid in opt_path]
+        ox = [SUNCITY_NODES[nid]["x"] for nid in opt_path]
+        oy = [SUNCITY_NODES[nid]["y"] for nid in opt_path]
         fig.add_trace(go.Scatter(
             x=ox, y=oy,
             mode="lines+markers",
-            name=f"7th Sense Optimal ({profile['icon']})",
+            name=f"7th Sense Best ({profile['icon']})",
             line=dict(color=profile["color"], width=6),
             marker=dict(size=8, color=profile["color"]),
         ))
 
     # Junction nodes
-    node_x = [d["x"] for d in MAHISMATHI_NODES.values()]
-    node_y = [d["y"] for d in MAHISMATHI_NODES.values()]
-    node_labels = [f"{nid}: {d['name']} ({d['zone']})" for nid, d in MAHISMATHI_NODES.items()]
+    node_x = [d["x"] for d in SUNCITY_NODES.values()]
+    node_y = [d["y"] for d in SUNCITY_NODES.values()]
+    node_labels = [f"{nid}: {d['name']} ({d['zone']})" for nid, d in SUNCITY_NODES.items()]
     node_colors = [
         "#38BDF8" if nid == opt_path[0] else ("#FACC15" if nid == opt_path[-1] else "#CBD5E1")
-        for nid in MAHISMATHI_NODES
+        for nid in SUNCITY_NODES
     ]
-    node_sizes = [14 if nid in (opt_path[0], opt_path[-1]) else 9 for nid in MAHISMATHI_NODES]
+    node_sizes = [14 if nid in (opt_path[0], opt_path[-1]) else 9 for nid in SUNCITY_NODES]
 
     fig.add_trace(go.Scatter(
         x=node_x, y=node_y,
         mode="markers+text",
-        text=list(MAHISMATHI_NODES.keys()),
+        text=list(SUNCITY_NODES.keys()),
         textposition="top center",
         textfont=dict(color="#F8FAFC", size=10),
         hovertext=node_labels,
         hoverinfo="text",
         marker=dict(size=node_sizes, color=node_colors, line=dict(color="#0F172A", width=1.5)),
-        name="Mahismati Junctions (19)",
+        name="Suncity Junctions (19)",
     ))
 
     # Active Vehicle Marker
     if opt_path:
         curr_nid = opt_path[min(step_idx, len(opt_path) - 1)]
-        vx, vy = MAHISMATHI_NODES[curr_nid]["x"], MAHISMATHI_NODES[curr_nid]["y"]
+        vx, vy = SUNCITY_NODES[curr_nid]["x"], SUNCITY_NODES[curr_nid]["y"]
         fig.add_trace(go.Scatter(
             x=[vx], y=[vy],
             mode="markers+text",
@@ -782,7 +947,7 @@ def render_mahismati_city_map(
 
     fig.update_layout(
         title=dict(
-            text="Mahismati Autonomous Navigation Grid (10 km² • 19 Junctions • 34 Corridors)",
+            text="Suncity Autonomous Spatial Grid (10 km² • 19 Junctions • 34 Corridors)",
             font=dict(color="#F8FAFC", size=14),
             x=0.02,
             y=0.97,
@@ -815,7 +980,7 @@ def render_heading_up_minimap(edge_records: list, opt_path: list, profile: dict,
         return fig
 
     curr_nid = opt_path[min(step_idx, len(opt_path) - 1)]
-    cx, cy = MAHISMATHI_NODES[curr_nid]["x"], MAHISMATHI_NODES[curr_nid]["y"]
+    cx, cy = SUNCITY_NODES[curr_nid]["x"], SUNCITY_NODES[curr_nid]["y"]
     theta = math.radians(heading_deg)
 
     def to_local(px, py):
@@ -834,7 +999,7 @@ def render_heading_up_minimap(edge_records: list, opt_path: list, profile: dict,
         ))
 
     for e in edge_records:
-        n1, n2 = MAHISMATHI_NODES[e["u"]], MAHISMATHI_NODES[e["v"]]
+        n1, n2 = SUNCITY_NODES[e["u"]], SUNCITY_NODES[e["v"]]
         x1, y1 = to_local(n1["x"], n1["y"])
         x2, y2 = to_local(n2["x"], n2["y"])
         fig.add_trace(go.Scatter(
@@ -846,7 +1011,7 @@ def render_heading_up_minimap(edge_records: list, opt_path: list, profile: dict,
 
     rem_nodes = opt_path[min(step_idx, len(opt_path) - 1):]
     if len(rem_nodes) >= 2:
-        pts = [to_local(MAHISMATHI_NODES[n]["x"], MAHISMATHI_NODES[n]["y"]) for n in rem_nodes]
+        pts = [to_local(SUNCITY_NODES[n]["x"], SUNCITY_NODES[n]["y"]) for n in rem_nodes]
         fig.add_trace(go.Scatter(
             x=[p[0] for p in pts], y=[p[1] for p in pts],
             mode="lines+markers",
@@ -877,22 +1042,75 @@ def render_heading_up_minimap(edge_records: list, opt_path: list, profile: dict,
 
 
 # ==============================================================================
-# 4. MAIN APPLICATION LAYOUT
+# 4. SPLASH ENTRY SCREEN ("WELCOME TO SUNCITY") VS. ACTIVE CITY COCKPIT
 # ==============================================================================
+if "suncity_entered" not in st.session_state:
+    st.session_state["suncity_entered"] = False
+
+# Pre-warm cached ML models in background even on splash screen
 df_telemetry, trained_models, metrics_df, num_cols, cat_cols = train_7th_sense_models()
 xai_pipeline = trained_models["Logistic Regression (XAI)"]
 
-st.markdown(
-    """
-    <div class="hero-banner">
-        <div class="hero-title">🛡️ Akhil's <span class="hero-gold">7th Sense</span> — Autonomous ADAS & Mahismati Spatial Navigation</div>
-        <div class="hero-sub">
-            100,000 Telemetry Records • Random Forest, Gradient Boosting, Logistic Regression (XAI), Decision Tree & SVM • 10 km² Mahismati Cockpit HUD
+if not st.session_state["suncity_entered"]:
+    st.markdown(
+        """
+        <div class="welcome-portal">
+            <div class="welcome-kicker">🛡️ Akhil's 7th Sense • Autonomous Spatial Intelligence</div>
+            <div class="welcome-headline">Welcome to <span class="welcome-gold">Suncity</span></div>
+            <div class="welcome-sub">
+                A 10 km² smart urban mobility simulation combining real-time traffic-flow ETA prediction,
+                multi-vehicle Dijkstra routing, 100,000-record supervised ML hazard scoring, and a cockpit HUD.
+            </div>
+            <div class="welcome-pills">
+                <div class="welcome-pill">🗺️ <b>19 Junctions</b> &amp; 34 Corridors</div>
+                <div class="welcome-pill">⏱️ <b>Live ETA</b> &amp; Flow-to-Speed Modeling</div>
+                <div class="welcome-pill">🚑 <b>5 Vehicle Classes</b> &amp; Auto-Rerouting</div>
+                <div class="welcome-pill">🤖 <b>5 ML Models</b> + XAI Attribution</div>
+            </div>
         </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+        """,
+        unsafe_allow_html=True,
+    )
+
+    _, btn_col, _ = st.columns([1.2, 1.3, 1.2])
+    with btn_col:
+        if st.button("☀️ Enter Suncity & Explore City Details →", use_container_width=True, type="primary"):
+            st.session_state["suncity_entered"] = True
+            st.rerun()
+
+    st.markdown(
+        """
+        <div class="author-footer">
+            🛡️ <b>Akhil's 7th Sense</b> — Built & Designed by <span style="color:#FACC15; font-weight:700;">Karanam Akhil</span> (Roll No.: <b>25LS4005</b>) •
+            MBA (Logistics & Supply Chain Management), Gati Shakti Vishwavidyalaya
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.stop()
+
+
+# ==============================================================================
+# 5. MAIN SUNCITY APPLICATION LAYOUT (AFTER ENTERING SUNCITY)
+# ==============================================================================
+hdr_col1, hdr_col2 = st.columns([4.5, 1.0])
+with hdr_col1:
+    st.markdown(
+        """
+        <div class="hero-banner">
+            <div class="hero-title">☀️ Akhil's <span class="hero-gold">7th Sense</span> — Suncity Autonomous Navigation &amp; ETA Cockpit</div>
+            <div class="hero-sub">
+                100,000 Telemetry Records • Unified Multi-Node ML Suite • Flow-Based ETA &amp; Top-3 Route Comparison • Dynamic Auto-Rerouting
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+with hdr_col2:
+    st.write("")
+    if st.button("🏠 Welcome Screen", use_container_width=True):
+        st.session_state["suncity_entered"] = False
+        st.rerun()
 
 with st.sidebar:
     st.markdown("### 🎛️ Vehicle & ML Scoring Engine")
@@ -903,78 +1121,170 @@ with st.sidebar:
     active_scorer_name = st.selectbox(
         "Active ML Risk Scoring Model",
         list(trained_models.keys()),
-        index=0,  # Random Forest (120 Trees) default for spatial hazard scoring!
+        index=0,
     )
     active_scorer_pipe = trained_models[active_scorer_name]
 
-    node_options = {f"{nid} — {d['name']}": nid for nid, d in MAHISMATHI_NODES.items()}
-    origin_label = st.selectbox("Origin Node", list(node_options.keys()), index=6)  # N7 West Tech Corridor
-    dest_label = st.selectbox("Destination Node", list(node_options.keys()), index=2)  # N3 East Port Freight Hub
+    node_options = {f"{nid} — {d['name']}": nid for nid, d in SUNCITY_NODES.items()}
+    origin_label = st.selectbox("Origin Node", list(node_options.keys()), index=6)  # N7 West Innovation Corridor
+    dest_label = st.selectbox("Destination Node", list(node_options.keys()), index=2)  # N3 East Harbor Freight Hub
     origin_id = node_options[origin_label]
     dest_id = node_options[dest_label]
 
+    dep_time_str = st.time_input("Departure Clock (for ETA)", value=datetime.now().time().replace(second=0, microsecond=0))
+
     st.markdown("---")
-    st.markdown("### 🌦️ Traffic, Congestion & Disruptions")
+    st.markdown("### 🌦️ Traffic, Flow & Disruptions")
     env_weather = st.selectbox("Weather Condition", ["Clear", "Rain", "Heavy Monsoon", "Fog"], index=1)
     env_time = st.selectbox("Time of Day", ["Daylight", "Evening Peak", "Night"], index=1)
 
+    dynamic_traffic = st.checkbox("📡 Dynamic Live Traffic & Auto-Rerouting", value=True)
+    auto_stream_live = st.checkbox("⏱️ Auto-Stream Traffic Pulses (Every 3s)", value=False)
     show_zones = st.checkbox("🗺️ Show Congestion Zones on Map", value=True)
-    citadel_congestion_surge = st.checkbox("🏙️ Citadel & Bazaar Traffic Surge", value=True)
-    gridlock_rajmata = st.checkbox("🚦 Peak Gridlock: Rajmata & Metro (C4/M3)", value=True)
-    pothole_old_market = st.checkbox("🕳️ Pothole Cluster: Old Market Lane", value=True)
-    flood_south = st.checkbox("🌊 Monsoon Flood: South Underpass", value=False)
+    plaza_congestion_surge = st.checkbox("🏙️ Central Plaza & Bazaar Surge", value=True)
+    gridlock_sundial = st.checkbox("🚦 Peak Gridlock: Sundial & Metro (C4/M3)", value=True)
+    pothole_old_bazaar = st.checkbox("🕳️ Pothole Cluster: Old Bazaar Lane", value=True)
+    flood_south = st.checkbox("🌊 Monsoon Flood: South Marina Underpass", value=False)
 
 tab_nav, tab_xai, tab_ml = st.tabs([
-    "🧭 Mahismati Autonomous Navigation & Cockpit HUD",
+    "🧭 Suncity Autonomous Navigation, ETA & HUD",
     "🔍 Real-Time ADAS Telemetry & XAI Inspector",
     "📊 ML Benchmarking & 100k Telemetry Insights",
 ])
 
 # ==============================================================================
-# TAB 1: MAHISMATHI AUTONOMOUS NAVIGATION & COCKPIT HUD
+# TAB 1: SUNCITY AUTONOMOUS NAVIGATION, LIVE ETA & COCKPIT HUD
 # ==============================================================================
 with tab_nav:
-    adj, edge_records = build_mahismati_graph(
+    if "traffic_tick" not in st.session_state:
+        st.session_state["traffic_tick"] = 0
+    if "reroute_events" not in st.session_state:
+        st.session_state["reroute_events"] = []
+
+    mission_sig = f"{origin_id}->{dest_id}:{vehicle_choice}"
+    if st.session_state.get("mission_sig") != mission_sig:
+        st.session_state["mission_sig"] = mission_sig
+        st.session_state["current_node"] = origin_id
+        st.session_state["completed_path"] = [origin_id]
+        st.session_state["reroute_events"] = []
+        st.session_state["last_planned_rem"] = None
+
+    tbar1, tbar2, tbar3 = st.columns([1.2, 1.2, 2.2])
+    if tbar1.button("🔄 Pulse Live Traffic Update", use_container_width=True):
+        st.session_state["traffic_tick"] += 1
+        st.rerun()
+    if tbar2.button("🏁 Restart Mission at Origin", use_container_width=True):
+        st.session_state["current_node"] = origin_id
+        st.session_state["completed_path"] = [origin_id]
+        st.session_state["reroute_events"] = []
+        st.session_state["last_planned_rem"] = None
+        st.rerun()
+    tbar3.caption(
+        f"📡 Suncity Telemetry Pulse #{st.session_state['traffic_tick']} • "
+        f"{'Dynamic Auto-Rerouting ACTIVE' if dynamic_traffic else 'Static Traffic Mode'}"
+    )
+
+    adj, edge_records = build_suncity_graph(
         active_scorer_pipe,
         env_weather,
         env_time,
         flood_south,
-        gridlock_rajmata,
-        pothole_old_market,
-        citadel_congestion_surge,
+        gridlock_sundial,
+        pothole_old_bazaar,
+        plaza_congestion_surge,
+        dynamic_traffic_enabled=dynamic_traffic,
+        sim_tick=st.session_state["traffic_tick"],
     )
 
     if origin_id == dest_id:
-        st.warning("Origin and Destination are identical. Please pick two different Mahismati junctions in the sidebar.")
+        st.warning("Origin and Destination are identical. Please pick two different Suncity junctions in the sidebar.")
     else:
-        opt_path, opt_edges, rejected_reasons = solve_route_dijkstra(adj, origin_id, dest_id, profile, naive_distance_only=False)
+        curr_node = st.session_state.get("current_node", origin_id)
+        if curr_node not in SUNCITY_NODES:
+            curr_node = origin_id
+            st.session_state["current_node"] = origin_id
+
+        top_candidates, rejected_reasons = get_top_k_routes(adj, curr_node, dest_id, profile, k=3)
         naive_path, naive_edges, _ = solve_route_dijkstra(adj, origin_id, dest_id, profile, naive_distance_only=True)
 
-        if not opt_path:
-            st.error("No feasible route found under current flood/width constraints for this vehicle class.")
+        if not top_candidates:
+            st.error("No feasible route found from current position under active flood/width constraints.")
         else:
-            disruption_sig = f"{env_weather}|{env_time}|{flood_south}|{gridlock_rajmata}|{pothole_old_market}|{citadel_congestion_surge}"
-            route_sig = f"{origin_id}->{dest_id}:{vehicle_choice}:{active_scorer_name}:{disruption_sig}"
-            if st.session_state.get("route_sig") != route_sig:
-                st.session_state["route_sig"] = route_sig
-                st.session_state["step_idx"] = 0
-            st.session_state["step_idx"] = min(st.session_state.get("step_idx", 0), max(0, len(opt_path) - 1))
+            rem_path, rem_edges = top_candidates[0]
+
+            prev_rem = st.session_state.get("last_planned_rem")
+            if prev_rem is not None and len(prev_rem) > 1 and prev_rem[0] == curr_node and prev_rem != rem_path:
+                old_names = " → ".join([SUNCITY_NODES[n]["name"] for n in prev_rem])
+                new_names = " → ".join([SUNCITY_NODES[n]["name"] for n in rem_path])
+                st.session_state["reroute_events"].insert(
+                    0,
+                    f"Pulse #{st.session_state['traffic_tick']} at **{SUNCITY_NODES[curr_node]['name']}**: "
+                    f"Rerouted automatically to `{new_names}` (replaced `{old_names}`).",
+                )
+            st.session_state["last_planned_rem"] = list(rem_path)
+
+            if st.session_state["reroute_events"]:
+                st.info("⚡ **Autonomous Reroute Triggered:** " + st.session_state["reroute_events"][0])
+
+            completed_prefix = st.session_state.get("completed_path", [origin_id])
+            if completed_prefix[-1] == curr_node:
+                opt_path = completed_prefix[:-1] + rem_path
+            else:
+                opt_path = rem_path
+
+            opt_edges = []
+            for a, b in zip(opt_path[:-1], opt_path[1:]):
+                match_e = next((e for e in adj[a] if e["to"] == b), None)
+                if match_e:
+                    opt_edges.append(match_e)
+
+            st.session_state["step_idx"] = max(0, len(opt_path) - len(rem_path))
 
             opt_stats = summarize_route(opt_edges, profile)
+            rem_stats = summarize_route(rem_edges, profile)
             naive_stats = summarize_route(naive_edges, profile)
 
+            # Calculate Arrival Clock Time from Departure Clock + Total Trip ETA
+            dep_dt = datetime.combine(datetime.today(), dep_time_str)
+            arr_dt = dep_dt + timedelta(minutes=opt_stats["eta_min"])
+            arr_clock_str = arr_dt.strftime("%I:%M %p")
+            eta_delta = round(opt_stats["eta_min"] - naive_stats["eta_min"], 1)
+
+            # Prominent Estimated Time of Arrival (ETA) Banner
+            st.markdown(
+                f"""
+                <div class="eta-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <div>
+                            <div style="font-size:0.78rem; color:#FDE68A; text-transform:uppercase; letter-spacing:1.1px; font-weight:700;">
+                                ⏱️ Suncity Live Estimated Time of Arrival (ETA)
+                            </div>
+                            <div style="font-size:1.85rem; font-weight:900; color:#FACC15;">
+                                {opt_stats['eta_min']} min total &nbsp;•&nbsp; Arriving at <span style="color:#38BDF8;">{arr_clock_str}</span>
+                            </div>
+                        </div>
+                        <div style="text-align:right; font-size:0.88rem; color:#E2E8F0;">
+                            <div><b>Remaining Trip ETA:</b> {rem_stats['eta_min']} min ({rem_stats['dist_km']} km left)</div>
+                            <div><b>Avg Flow Speed:</b> {opt_stats['avg_speed']} km/h • <b>Avg Flow:</b> {opt_stats['avg_flow_vph']} veh/hr</div>
+                        </div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
             k1, k2, k3, k4, k5 = st.columns(5)
-            k1.metric("7th Sense ETA", f"{opt_stats['eta_min']} min", f"{round(opt_stats['eta_min'] - naive_stats['eta_min'], 1)} min vs shortest")
-            k2.metric("Route Distance", f"{opt_stats['dist_km']} km", f"{round(opt_stats['dist_km'] - naive_stats['dist_km'], 2)} km vs shortest")
-            k3.metric("Potholes / Bumps", f"{opt_stats['potholes']} / {opt_stats['bumps']}", f"{opt_stats['potholes'] - naive_stats['potholes']} potholes")
-            k4.metric("Avg ML Hazard Risk", f"{opt_stats['avg_risk']}%", f"{round(opt_stats['avg_risk'] - naive_stats['avg_risk'], 1)}% vs shortest")
+            k1.metric("Estimated Arrival", arr_clock_str, f"{opt_stats['eta_min']} min ({eta_delta:+.1f}m vs shortest)")
+            k2.metric("Route Distance", f"{opt_stats['dist_km']} km", f"{round(opt_stats['dist_km'] - naive_stats['dist_km'], 2):+.2f} km vs shortest")
+            k3.metric("Potholes / Bumps", f"{opt_stats['potholes']} / {opt_stats['bumps']}", f"{opt_stats['potholes'] - naive_stats['potholes']:+d} potholes")
+            k4.metric("Avg ML Hazard Risk", f"{opt_stats['avg_risk']}%", f"{round(opt_stats['avg_risk'] - naive_stats['avg_risk'], 1):+.1f}% vs shortest")
             k5.metric("Min Lane Width", f"{opt_stats['min_width']} m", f"Req: >= {profile['min_width_m']} m")
 
             col_map, col_xai_side = st.columns([2.25, 1.0])
             with col_map:
                 st.plotly_chart(
-                    render_mahismati_city_map(
-                        edge_records, opt_path, naive_path, profile, st.session_state["step_idx"], show_zones
+                    render_suncity_map(
+                        edge_records, opt_path, naive_path, top_candidates, profile, st.session_state["step_idx"], show_zones
                     ),
                     use_container_width=True,
                 )
@@ -988,18 +1298,42 @@ with tab_nav:
                         <span class="badge-pill">🤖 {active_scorer_name.split('(')[0].strip()}</span>
                         <span class="badge-pill">{len(opt_edges)} Segments</span>
                         <p style="margin-top:8px; font-size:0.88rem; color:#CBD5E1;">
-                            <b>Chosen Corridor:</b><br>{' → '.join([MAHISMATHI_NODES[n]['name'] for n in opt_path])}
+                            <b>Chosen Corridor:</b><br>{' → '.join([SUNCITY_NODES[n]['name'] for n in opt_path])}
                         </p>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
+                if st.session_state.get("reroute_events"):
+                    st.markdown("**⚡ Live Autonomous Reroute History:**")
+                    for ev in st.session_state["reroute_events"][:3]:
+                        st.markdown(f"- {ev}")
                 if rejected_reasons:
                     st.markdown("**Why Alternative Shortcuts Were Rejected:**")
-                    for reason in rejected_reasons[:6]:
+                    for reason in rejected_reasons[:5]:
                         st.markdown(f"- {reason}")
-                else:
-                    st.success("All primary corridors clear; optimal path selected on weighted ETA + smoothness + ML safety.")
+                elif not st.session_state.get("reroute_events"):
+                    st.success("All primary corridors clear; optimal path selected on flow-adjusted ETA + smoothness + ML safety.")
+
+            # Top-3 Candidate Route Comparison Table
+            if len(top_candidates) > 1:
+                with st.expander("🛣️ Top Candidate Routes from Current Position (ETA & Flow Comparison)", expanded=True):
+                    cand_rows = []
+                    labels = ["Option 1 (7th Sense Optimal)", "Option 2 (Alternate Bypass)", "Option 3 (Secondary Corridor)"]
+                    for idx_c, (c_path, c_edges) in enumerate(top_candidates):
+                        c_sum = summarize_route(c_edges, profile)
+                        c_arr = (dep_dt + timedelta(minutes=c_sum["eta_min"])).strftime("%I:%M %p")
+                        cand_rows.append({
+                            "Rank": labels[idx_c] if idx_c < len(labels) else f"Option {idx_c + 1}",
+                            "Path": " → ".join([SUNCITY_NODES[n]["name"] for n in c_path]),
+                            "Rem. ETA (min)": c_sum["eta_min"],
+                            "Est. Arrival": c_arr,
+                            "Dist (km)": c_sum["dist_km"],
+                            "Avg Speed (km/h)": c_sum["avg_speed"],
+                            "Potholes": c_sum["potholes"],
+                            "ML Risk (%)": c_sum["avg_risk"],
+                        })
+                    st.dataframe(pd.DataFrame(cand_rows), use_container_width=True, hide_index=True)
 
             st.markdown("---")
             turn_cmd, turn_sub, next_dist_m, heading_deg = compute_turn_instruction(opt_path, st.session_state["step_idx"])
@@ -1011,7 +1345,7 @@ with tab_nav:
                     f"""
                     <div class="hud-box">
                         <div style="font-size:0.82rem; color:#94A3B8; text-transform:uppercase; letter-spacing:1px;">
-                            7th Sense Active Cockpit Heads-Up Display (HUD) • Scored by {active_scorer_name}
+                            Suncity Active Cockpit Heads-Up Display (HUD) • Arrival {arr_clock_str}
                         </div>
                         <div style="font-size:1.75rem; font-weight:800; color:#FACC15; margin:4px 0;">
                             {turn_cmd} &nbsp; <span style="font-size:1.15rem; color:#38BDF8;">({next_dist_m} m)</span>
@@ -1021,23 +1355,30 @@ with tab_nav:
                         </div>
                         <div style="display:flex; gap:18px; flex-wrap:wrap; font-size:0.86rem; color:#CBD5E1;">
                             <span>🛣️ <b>Segment:</b> {curr_edge['road_name']}</span>
+                            <span>🚗 <b>Flow:</b> {curr_edge['flow_vph']} veh/hr ({int(curr_edge['traffic']*100)}%)</span>
                             <span>📏 <b>Width:</b> {curr_edge['width_m']} m</span>
-                            <span>🚦 <b>Traffic:</b> {int(curr_edge['traffic']*100)}%</span>
                             <span>🛡️ <b>Segment Risk:</b> {int(curr_edge['ml_risk']*100)}%</span>
                         </div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
-                b1, b2, b3 = st.columns([1, 1, 1.4])
-                if b1.button("▶️ Step Next Waypoint", use_container_width=True):
-                    if st.session_state["step_idx"] < len(opt_path) - 1:
-                        st.session_state["step_idx"] += 1
+                b1, b2, b3 = st.columns([1.25, 1.05, 1.3])
+                if b1.button("▶️ Drive Next Segment (+Traffic Tick)", use_container_width=True):
+                    if len(rem_path) > 1:
+                        next_wp = rem_path[1]
+                        st.session_state["current_node"] = next_wp
+                        st.session_state["completed_path"].append(next_wp)
+                        if dynamic_traffic:
+                            st.session_state["traffic_tick"] += 1
                         st.rerun()
                 if b2.button("🔄 Reset to Origin", use_container_width=True):
-                    st.session_state["step_idx"] = 0
+                    st.session_state["current_node"] = origin_id
+                    st.session_state["completed_path"] = [origin_id]
+                    st.session_state["reroute_events"] = []
+                    st.session_state["last_planned_rem"] = None
                     st.rerun()
-                b3.caption(f"Waypoint {st.session_state['step_idx'] + 1} of {len(opt_path)} • Heading {int(heading_deg % 360)}°")
+                b3.caption(f"At {SUNCITY_NODES[curr_node]['name']} • Heading {int(heading_deg % 360)}°")
 
             with mini_col:
                 st.plotly_chart(
@@ -1049,17 +1390,18 @@ with tab_nav:
                 leg_rows = []
                 for idx_e, e in enumerate(opt_edges):
                     cmd_i, sub_i, dist_m_i, _ = compute_turn_instruction(opt_path, idx_e)
-                    eff_spd_i = max(8.0, e["speed_lim"] * profile["speed_mult"] * (1.0 - 0.58 * e["traffic"]))
-                    sig_min_i = (MAHISMATHI_NODES[e["to"]]["signal_s"] * profile["signal_mult"]) / 60.0
+                    eff_spd_i = compute_flow_speed_kmh(e["speed_lim"], e["traffic"], profile["speed_mult"])
+                    sig_min_i = (SUNCITY_NODES[e["to"]]["signal_s"] * profile["signal_mult"]) / 60.0
                     eta_i = (e["dist_km"] / eff_spd_i) * 60.0 + sig_min_i
                     leg_rows.append({
                         "Leg": idx_e + 1,
-                        "From": f"{e['from']} ({MAHISMATHI_NODES[e['from']]['name']})",
-                        "To": f"{e['to']} ({MAHISMATHI_NODES[e['to']]['name']})",
+                        "From": f"{e['from']} ({SUNCITY_NODES[e['from']]['name']})",
+                        "To": f"{e['to']} ({SUNCITY_NODES[e['to']]['name']})",
                         "Corridor": e["road_name"],
                         "Distance (km)": round(e["dist_km"], 2),
-                        "Est. Time (min)": round(eta_i, 1),
-                        "Traffic (%)": int(e["traffic"] * 100),
+                        "Flow (veh/hr)": e["flow_vph"],
+                        "Eff. Speed (km/h)": round(eff_spd_i, 1),
+                        "Leg ETA (min)": round(eta_i, 1),
                         "ML Risk (%)": int(e["ml_risk"] * 100),
                         "Next Action": f"{cmd_i} ({dist_m_i} m)",
                     })
@@ -1072,7 +1414,7 @@ with tab_xai:
     st.subheader("🔍 Point-in-Time ADAS Hazard Inference & Explainable AI (XAI)")
     preset_defaults = {
         "Custom Telemetry": ("Rain", "Radial Highway", "Evening Peak", 52, 210, 0.55, 0.35, 0.30, 9.0),
-        "Monsoon School / Market Zone": ("Heavy Monsoon", "City Market Road", "Evening Peak", 42, 85, 0.82, 0.65, 0.88, 6.5),
+        "Monsoon School / Plaza Zone": ("Heavy Monsoon", "City Market Road", "Evening Peak", 42, 85, 0.82, 0.65, 0.88, 6.5),
         "Clear Outer Ring Cruise": ("Clear", "Outer Ring Arterial", "Daylight", 60, 480, 0.22, 0.08, 0.06, 11.0),
         "Night Fog Service Shortcut": ("Fog", "Service Shortcut", "Night", 38, 65, 0.45, 0.85, 0.55, 4.4),
     }
@@ -1156,13 +1498,13 @@ with tab_xai:
             marker_color=["#EF4444" if v > 0 else "#10B981" for v in contrib_df["LogOdds_Impact"]],
         ))
         fig_xai.update_layout(
-            title="XAI Log-Odds Feature Contributions (+ Increases Risk, − Reduces Risk)",
+            title=dict(text="XAI Log-Odds Feature Contributions (+ Increases Risk, − Reduces Risk)", font=dict(color="#F8FAFC", size=13.5)),
             paper_bgcolor="#0B1324",
             plot_bgcolor="#070D19",
-            height=270,
+            height=300,
             margin=dict(l=165, r=20, t=44, b=32),
-            xaxis=dict(color="#94A3B8", gridcolor="rgba(148,163,184,0.12)"),
-            yaxis=dict(color="#F8FAFC", autorange="reversed"),
+            xaxis=dict(color="#E2E8F0", gridcolor="rgba(148,163,184,0.16)", zeroline=True, zerolinecolor="rgba(250,204,21,0.35)"),
+            yaxis=dict(color="#F8FAFC", autorange="reversed", tickfont=dict(color="#F8FAFC", size=11)),
         )
         st.plotly_chart(fig_xai, use_container_width=True)
 
@@ -1170,7 +1512,7 @@ with tab_xai:
 # TAB 3: ML BENCHMARKING & 100K TELEMETRY INSIGHTS
 # ==============================================================================
 with tab_ml:
-    st.subheader("📊 Supervised ML Benchmarking (100,000 Telemetry Records)")
+    st.subheader("📊 Unified Multi-Node ML Benchmarking (100,000 Telemetry Records)")
     st.dataframe(metrics_df, use_container_width=True, hide_index=True)
 
     ins1, ins2 = st.columns(2)
@@ -1179,11 +1521,11 @@ with tab_ml:
         risk_by_road["Risk_Pct"] = risk_by_road["high_risk"] * 100
         fig_r = go.Figure(go.Bar(x=risk_by_road["road_type"], y=risk_by_road["Risk_Pct"], marker_color="#38BDF8"))
         fig_r.update_layout(
-            title="Observed High-Risk Rate by Mahismati Road Class (%)",
+            title="Observed High-Risk Rate by Suncity Road Class (%)",
             paper_bgcolor="#0B1324",
             plot_bgcolor="#070D19",
             height=300,
-            margin=dict(l=10, r=10, t=38, b=10),
+            margin=dict(l=45, r=20, t=44, b=32),
             xaxis=dict(color="#F8FAFC"),
             yaxis=dict(color="#94A3B8"),
         )
@@ -1198,7 +1540,7 @@ with tab_ml:
             paper_bgcolor="#0B1324",
             plot_bgcolor="#070D19",
             height=300,
-            margin=dict(l=10, r=10, t=38, b=10),
+            margin=dict(l=45, r=20, t=44, b=32),
             xaxis=dict(color="#F8FAFC"),
             yaxis=dict(color="#94A3B8"),
         )
@@ -1210,10 +1552,17 @@ with tab_ml:
 st.markdown(
     """
     <div class="author-footer">
-        🛡️ <b>Akhil's 7th Sense</b> — Built & Designed by <span style="color:#FACC15; font-weight:700;">Karanam Akhil</span> (Roll No.: <b>25LS4005</b>) •
+        ☀️ <b>Akhil's 7th Sense (Suncity Edition)</b> — Built & Designed by <span style="color:#FACC15; font-weight:700;">Karanam Akhil</span> (Roll No.: <b>25LS4005</b>) •
         MBA (Logistics & Supply Chain Management), Gati Shakti Vishwavidyalaya •
-        Powered by Random Forest, Gradient Boosting, Logistic Regression (XAI), Decision Trees, SVM & Dijkstra Spatial Routing
+        Powered by Unified Multi-Node ML, Flow-to-Speed ETA &amp; Autonomous Dijkstra Spatial Routing
     </div>
     """,
     unsafe_allow_html=True,
 )
+
+# Auto-stream live traffic pulses every 3 seconds when toggled on
+if auto_stream_live and dynamic_traffic:
+    import time
+    time.sleep(3)
+    st.session_state["traffic_tick"] += 1
+    st.rerun()
